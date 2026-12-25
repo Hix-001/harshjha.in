@@ -1774,9 +1774,9 @@ function buildWordmark() {
      Four letters at the old tracking put a 400-pixel cap height across the
      scene; the letters are spaced out instead, which keeps the type edge to
      edge while the caps come back down to the height of the headline block. */
-  const SZ = 320, TRACK = .24, PAD = 26;
+  const SZ = 320, TRACK = .40, PAD = 26;
   const m = cvs(4, 4).getContext('2d');
-  m.font = '700 ' + SZ + 'px OffBit, Wordmark, sans-serif';
+  m.font = '600 ' + SZ + 'px Wordmark, sans-serif';
   m.textBaseline = 'alphabetic'; m.textAlign = 'left';
   const word = 'HARSH', gl = [];
   let pen = 0, ascMax = 0, descMax = 0, xMin = 1e9, xMax = -1e9;
@@ -1794,7 +1794,7 @@ function buildWordmark() {
   gl.forEach((g, i) => {
     const cw = Math.ceil(g.l + g.r) + PAD * 2, chh = Math.ceil(g.asc + g.desc) + PAD * 2;
     const c = cvs(cw, chh), x = c.getContext('2d');
-    x.font = '700 ' + SZ + 'px OffBit, Wordmark, sans-serif';
+    x.font = '600 ' + SZ + 'px Wordmark, sans-serif';
     x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     /* the vertical wash is baked per glyph so the whole word shares one ramp */
     const gy0 = PAD + g.asc - ascMax, gy1 = PAD + g.asc + descMax * .4;
@@ -3531,7 +3531,7 @@ function boot() {
   addEventListener('resize', () => { CARDS_DIRTY = true; }, { passive: true });
   document.body.classList.add('is-locked');
   if (document.fonts && document.fonts.load) {
-    FONT_READY = Promise.race([document.fonts.load('700 320px OffBit'), new Promise(r => setTimeout(r, 600))]);
+    FONT_READY = Promise.race([document.fonts.load('600 320px Wordmark'), new Promise(r => setTimeout(r, 250))]);
   }
   const bootStart = performance.now();
   let i = 0;
