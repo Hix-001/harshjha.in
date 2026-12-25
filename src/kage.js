@@ -2805,15 +2805,15 @@ function buildRig() {
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _d = new THREE.Vector3();
 /* Every waypoint is composed for a wide frame. On a tall one the same
    numbers crop the gate in half, so the rig steps back along its own view
-   axis and opens up a little instead of letting the sides fall away. */
+   axis, lifts slightly to clear bottom chips, and opens the FOV cleanly. */
 function aspectFix() { return clamp((1.62 - vpW() / vpH()) / 1.05, 0, 1); }
 function fitAspect(p, t, fov) {
   const nf = aspectFix();
   if (nf <= 0) return fov;
   _d.subVectors(p, t).normalize();
-  p.addScaledVector(_d, nf * 8.2);
-  p.y += nf * 1.1;
-  return fov * (1 + nf * .40);
+  p.addScaledVector(_d, nf * 9.2);
+  p.y += nf * 1.45;
+  return Math.min(68, fov * (1 + nf * .44));
 }
 function applyCamera() {
   const N = CAM.length - 1;
@@ -2877,16 +2877,14 @@ function layoutWord() {
      in is a *tall* frame, and a 768-wide tablet held upright is as tall as a
      phone — on a width test it took the desktop baseline and sat below the
      fold with only the top of the G showing. */
-  const narrow = vpW() / vpH() < 1.05;
-  /* Four wide-tracked letters reach the frame edge exactly; pushing past it,
-     as the six-letter word could afford to, decapitates the K and the E. The
-     narrow branch is held a little inside the edge because a phone frame has
-     no gutter to lose the tracking that trails the final letter into. */
-  const fill = narrow ? .96 : 1.00;
+  const aspect = vpW() / vpH();
+  const narrow = aspect < 1.05;
+  const phone = aspect < 0.62;
+  /* Hold margins gently on portrait screens so outer glyphs never graze edges */
+  const fill = phone ? .88 : (narrow ? .93 : 1.00);
   const s = (R.x - L.x) * fill / WORD.ink.w;
-  /* on a tall frame the mounds sit near mid-height, so the baseline has to
-     ride above them or the whole word disappears into the grass */
-  const base = hit(0, narrow ? -.16 : -.585);
+  /* Lift the wordmark higher on tall phones so it floats cleanly between hero copy and temple */
+  const base = hit(0, phone ? -.06 : (narrow ? -.18 : -.585));
   WORD.group.scale.setScalar(s);
   WORD.group.position.set(-WORD.ink.cx * s, base.y, WORD_Z);
   WORD.rise = WORD.ink.asc * s * 1.25;
@@ -3143,7 +3141,7 @@ function wireNav() {
     const t = document.querySelector(a.getAttribute('href'));
     if (!t) return;
     e.preventDefault();
-    scrollTo({ top: a.getAttribute('href') === '#top' ? 0 : t.offsetTop - 40, behavior: REDUCE ? 'auto' : 'smooth' });
+    scrollTo({ top: a.getAttribute('href') === '#top' ? 0 : t.offsetTop - (vpW() <= 820 ? 20 : 40), behavior: REDUCE ? 'auto' : 'smooth' });
   }));
 }
 
@@ -3635,8 +3633,15 @@ function fallback(err) {
 }
 
 function start() {
-  addEventListener('resize', () => { resize(); }, { passive: true });
-  addEventListener('orientationchange', () => setTimeout(resize, 250));
+  let lastVW = 0, lastVH = 0;
+  addEventListener('resize', () => {
+    const nw = vpW(), nh = vpH();
+    /* Ignore mobile browser address-bar slide jitter while scrolling */
+    if (COARSE && nw === lastVW && Math.abs(nh - lastVH) < 110) return;
+    lastVW = nw; lastVH = nh;
+    resize();
+  }, { passive: true });
+  addEventListener('orientationchange', () => setTimeout(() => { lastVW = vpW(); lastVH = vpH(); resize(); }, 250));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { running = false; }
     else if (!running) { running = true; tPrev = performance.now(); queue(); }
