@@ -1841,7 +1841,7 @@ function buildAtmosphere() {
   }
 
   /* embers around the lantern and the disc */
-  const N = LOW ? 120 : 240;
+  const N = LOW ? 45 : (vpW() <= 820 ? 70 : 240);
   const pos = new Float32Array(N * 3), seed = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     pos[i * 3] = (rnd() - .5) * 30; pos[i * 3 + 1] = rnd() * 11; pos[i * 3 + 2] = -26 + rnd() * 36;
@@ -1872,9 +1872,9 @@ function buildAtmosphere() {
   emb.frustumCulled = false; emb.renderOrder = 5;
   scene.add(emb); WORLD.embers = emb;
 
-  /* rain in the slot of open sky */
-  if (!LOW) {
-    const D = 420, rp = new Float32Array(D * 2 * 3), rt = new Float32Array(D * 2), rs = new Float32Array(D * 2), rl = new Float32Array(D * 2);
+  /* rain in the slot of open sky — off on touch phones, sparse on narrow viewports */
+  if (!LOW && !COARSE) {
+    const D = vpW() <= 820 ? 70 : 420, rp = new Float32Array(D * 2 * 3), rt = new Float32Array(D * 2), rs = new Float32Array(D * 2), rl = new Float32Array(D * 2);
     for (let i = 0; i < D; i++) {
       const x = (rnd() - .5) * 40, z = -30 + rnd() * 34, y = rnd() * 17, sp = 7 + rnd() * 9, ln = .30 + rnd() * .55;
       for (let k = 0; k < 2; k++) {
@@ -2033,7 +2033,7 @@ function buildWisps() {
      no rotated lookup. They are also small — a few pixels of core inside a
      faint halo — which is what lets the count go up without the additive fill
      that a screenful of big sprites costs. */
-  const N = LOW ? 90 : 190;
+  const N = LOW ? 35 : (vpW() <= 820 ? 55 : 190);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
   g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(N), 1));
@@ -2713,7 +2713,7 @@ function initPost() {
   POST.comp = new THREE.ShaderMaterial({
     uniforms: {
       tS: { value: null }, tB: { value: null }, uRes: { value: new THREE.Vector2(w, h) },
-      uT: { value: 0 }, uBloom: { value: .34 }, uCA: { value: 1 }, uGrain: { value: .020 },
+      uT: { value: 0 }, uBloom: { value: .34 }, uCA: { value: 1 }, uGrain: { value: (LOW || COARSE || vpW() <= 820) ? 0 : .016 },
       uVig: { value: 1 }, uExp: { value: .62 }, uFade: { value: 1 }, uSat: { value: 1.05 },
       uReveal: { value: 0 }
     },
@@ -3340,6 +3340,7 @@ function resize() {
   if (WANT_POST && POST.scene) {
     POST.scene.setSize(pw, ph);
     POST.comp.uniforms.uRes.value.set(pw, ph);
+    POST.comp.uniforms.uGrain.value = (LOW || COARSE || w <= 820) ? 0 : .016;
     let lw = Math.max(2, pw >> 2), lh = Math.max(2, ph >> 2);
     POST.levels.forEach(L => { L.a.setSize(lw, lh); L.b.setSize(lw, lh); L.w = lw; L.h = lh; lw = Math.max(2, lw >> 1); lh = Math.max(2, lh >> 1); });
   }
