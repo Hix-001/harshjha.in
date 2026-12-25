@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 #grain{
   position:fixed; inset:-1px; z-index:60; pointer-events:none;
-  opacity:.055; mix-blend-mode:overlay;
+  opacity:.032;
   background-repeat:repeat; background-size:180px 180px;
 }
 #vignette{
@@ -90,15 +90,26 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 #pre{
   position:fixed; inset:0; z-index:100; background:#05070a;
   display:flex; align-items:center; justify-content:center;
-  transition:opacity .8s var(--ease), visibility .8s;
+  transition:opacity .48s cubic-bezier(.22,1,.36,1), visibility .48s ease;
 }
-#pre.done{ opacity:0; visibility:hidden; pointer-events:none; }
-.pre-in{ width:min(420px,74vw); text-align:center; }
+#pre.opening{ opacity:0; pointer-events:none; }
+#pre.done{ opacity:0; visibility:hidden; pointer-events:none; transition:none; }
+.pre-in{
+  position:relative; z-index:1; width:min(420px,74vw); text-align:center;
+  transition:opacity .38s cubic-bezier(.22,1,.36,1), transform .46s cubic-bezier(.22,1,.36,1);
+}
+#pre.opening .pre-in{ opacity:0; transform:scale(1.035); }
 .pre-mark{ margin:0 auto 26px; width:44px; height:44px; opacity:.9; }
 .pre-mark svg{ width:100%; height:100%; display:block; }
 .pre-jp{ font-size:12px; letter-spacing:.5em; color:var(--bone-dim); margin-bottom:20px; }
-.pre-bar{ position:relative; height:1px; background:rgba(223,231,224,.14); overflow:hidden; }
-.pre-bar i{ position:absolute; inset:0 100% 0 0; background:var(--bone); transition:right .35s linear; }
+.pre-bar{ position:relative; height:2px; background:rgba(223,231,224,.14); overflow:hidden; border-radius:999px; }
+.pre-bar i{
+  position:absolute; inset:0; background:linear-gradient(90deg, var(--bone-dim), var(--bone));
+  transform:scaleX(0); transform-origin:left center; will-change:transform;
+}
+@media (prefers-reduced-motion: reduce){
+  #pre, .pre-in{ transition-duration:.01ms !important; }
+}
 .pre-meta{ display:flex; justify-content:space-between; margin-top:12px;
   font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
 .pre-meta b{ font-weight:500; color:var(--bone-dim); font-variant-numeric:tabular-nums; }
@@ -122,7 +133,7 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .nav::before{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:rgba(5,7,10,.62);
-  backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  backdrop-filter:blur(8px) saturate(1.08); -webkit-backdrop-filter:blur(8px) saturate(1.08);
   opacity:0; transition:opacity .5s linear;
 }
 .nav.stuck::before{ opacity:1; }
