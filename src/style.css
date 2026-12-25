@@ -905,8 +905,13 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 .pre-mark svg{ width:44px; height:44px; margin:0 auto; }
 
 /* ================================================= OffBit display type */
-h1, h2, h3, .display, .brand-tx b, .num, .eyebrow, .pre-meta, .nav-link, .foot h4, .card-k, .chip {
+h1, h2, h3, .display, .num, .eyebrow, .pre-jp, .pre-meta, .nav-link, .foot h4, .card-k, .chip {
   font-family: 'OffBit', 'Onest', sans-serif;
+}
+.pre-jp {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.28em;
 }
 .h-hero {
   font-weight: 700;
@@ -919,11 +924,6 @@ h1, h2, h3, .display, .brand-tx b, .num, .eyebrow, .pre-meta, .nav-link, .foot h
   font-size: clamp(30px, 4.1vw, 62px);
   line-height: 1.0;
   letter-spacing: 0.02em;
-}
-.brand-tx b {
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.09em;
 }
 .num {
   font-weight: 700;
