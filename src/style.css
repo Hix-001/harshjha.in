@@ -974,6 +974,9 @@ a, button, .chip, .les, .card {
     --nav-h: 68px;
   }
 
+  /* Remove full-screen noise layer on mobile so dark scenes stay crisp while scrolling */
+  #grain { display: none; }
+
   /* Safe-area aware header & full touch targets */
   .nav {
     height: calc(var(--nav-h) + env(safe-area-inset-top));
